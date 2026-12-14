@@ -1,6 +1,6 @@
 /**
- * Controle de Gastos do Casamento (versÃ£o com banco de dados - Supabase)
- * Dados compartilhados entre dispositivos/usuÃ¡rios que usam a mesma configuraÃ§Ã£o.
+ * Controle de Gastos do Casamento (versão com banco de dados - Supabase)
+ * Dados compartilhados entre dispositivos/usuários que usam a mesma configuração.
  */
 (() => {
   'use strict';
@@ -87,7 +87,7 @@
     searchInput: $('searchInput'),
     filterStatus: $('filterStatus'),
 
-    // BotÃµes
+    // Botões
     btnAddSupplier: $('btnAddSupplier'),
     btnAddSupplierEmpty: $('btnAddSupplierEmpty'),
 
@@ -141,7 +141,7 @@
     // Toast
     toastContainer: $('toastContainer'),
 
-    // Alertas / sugestÃµes / grÃ¡ficos
+    // Alertas / sugestões / gráficos
     alertsSection: $('alertsSection'),
     alertsList: $('alertsList'),
     alertsCount: $('alertsCount'),
@@ -167,7 +167,7 @@
   };
 
   // -----------------------------
-  // UtilitÃ¡rios
+  // Utilitários
   // -----------------------------
   function uid() {
     return (crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
@@ -273,7 +273,7 @@
 
   function truncate(str, max) {
     const s = String(str || '');
-    return s.length > max ? s.slice(0, max - 1) + 'â€¦' : s;
+    return s.length > max ? s.slice(0, max - 1) + '…' : s;
   }
 
   function formatNumberForInput(value) {
@@ -285,7 +285,7 @@
   function ensureConfigured() {
     if (!isConfigured || !db) {
       els.configWarning.classList.remove('hidden');
-      setSyncStatus('error', 'NÃ£o configurado');
+      setSyncStatus('error', 'Não configurado');
       return false;
     }
     els.configWarning.classList.add('hidden');
@@ -302,8 +302,8 @@
     els.authTabSignup.classList.toggle('active', !isLogin);
     els.authSubmitBtn.textContent = isLogin ? 'Entrar' : 'Criar conta';
     els.authHint.textContent = isLogin
-      ? 'Use o e-mail e senha que vocÃª cadastrou.'
-      : 'Crie sua conta com e-mail e senha (mÃ­nimo 6 caracteres).';
+      ? 'Use o e-mail e senha que você cadastrou.'
+      : 'Crie sua conta com e-mail e senha (mínimo 6 caracteres).';
     els.authPassword.autocomplete = isLogin ? 'current-password' : 'new-password';
     els.authError.textContent = '';
   }
@@ -351,19 +351,19 @@
       } else {
         const { data, error } = await db.auth.signUp({ email, password });
         if (error) throw error;
-        // Se confirmaÃ§Ã£o de e-mail estiver ligada, pode nÃ£o vir sessÃ£o
+        // Se confirmação de e-mail estiver ligada, pode não vir sessão
         if (data.session) {
           els.authForm.reset();
           showToast('Conta criada com sucesso!', 'success');
         } else {
           showToast('Conta criada. Verifique seu e-mail para confirmar o cadastro.', 'success', 6000);
-          els.authError.textContent = 'Conta criada. Confirme seu e-mail (se necessÃ¡rio) e depois faÃ§a login.';
+          els.authError.textContent = 'Conta criada. Confirme seu e-mail (se necessário) e depois faça login.';
           setAuthMode('login');
         }
       }
     } catch (err) {
       console.error(err);
-      const msg = String((err && (err.message || err.error_description)) || 'Erro de autenticaÃ§Ã£o');
+      const msg = String((err && (err.message || err.error_description)) || 'Erro de autenticação');
       els.authError.textContent = translateAuthError(msg);
     } finally {
       els.authSubmitBtn.disabled = false;
@@ -373,11 +373,11 @@
 
   function translateAuthError(msg) {
     const m = msg.toLowerCase();
-    if (m.includes('invalid login credentials')) return 'E-mail ou senha invÃ¡lidos.';
-    if (m.includes('email not confirmed')) return 'E-mail ainda nÃ£o confirmado. Verifique sua caixa de entrada.';
-    if (m.includes('user already registered')) return 'Este e-mail jÃ¡ estÃ¡ cadastrado. Tente entrar.';
+    if (m.includes('invalid login credentials')) return 'E-mail ou senha inválidos.';
+    if (m.includes('email not confirmed')) return 'E-mail ainda não confirmado. Verifique sua caixa de entrada.';
+    if (m.includes('user already registered')) return 'Este e-mail já está cadastrado. Tente entrar.';
     if (m.includes('password should be at least')) return 'A senha deve ter pelo menos 6 caracteres.';
-    if (m.includes('unable to validate email')) return 'E-mail invÃ¡lido.';
+    if (m.includes('unable to validate email')) return 'E-mail inválido.';
     return msg;
   }
 
@@ -388,7 +388,7 @@
       console.error(err);
     }
     showAppForUser(null);
-    showToast('VocÃª saiu da conta.', 'success');
+    showToast('Você saiu da conta.', 'success');
   }
 
   async function initAuth() {
@@ -398,7 +398,7 @@
     }
 
     const { data, error } = await db.auth.getSession();
-    if (error) console.warn('Erro ao obter sessÃ£o:', error);
+    if (error) console.warn('Erro ao obter sessão:', error);
     const session = data ? data.session : null;
     showAppForUser(session ? session.user : null);
 
@@ -415,7 +415,7 @@
       if (event === 'SIGNED_OUT') {
         suppliers = [];
         render();
-        setSyncStatus('', 'FaÃ§a login');
+        setSyncStatus('', 'Faça login');
       }
     });
 
@@ -435,7 +435,7 @@
     }
     if (!currentUser) {
       suppliers = [];
-      setSyncStatus('', 'FaÃ§a login');
+      setSyncStatus('', 'Faça login');
       render();
       return;
     }
@@ -460,7 +460,7 @@
         .order('created_at', { ascending: false });
       if (paymentsError) throw paymentsError;
 
-      // Due dates (migraÃ§Ã£o v2) - tolera ausÃªncia da tabela
+      // Due dates (migração v2) - tolera ausência da tabela
       let dueDatesData = [];
       try {
         const { data, error } = await db
@@ -471,7 +471,7 @@
         if (error) throw error;
         dueDatesData = data || [];
       } catch (dueErr) {
-        console.warn('Tabela supplier_due_dates nÃ£o disponÃ­vel (rode a migraÃ§Ã£o v2).', dueErr);
+        console.warn('Tabela supplier_due_dates não disponível (rode a migração v2).', dueErr);
         dueDatesData = [];
       }
 
@@ -520,7 +520,7 @@
       setSyncStatus('ok', 'Conectado');
     } catch (err) {
       console.error(err);
-      setSyncStatus('error', 'Erro de conexÃ£o');
+      setSyncStatus('error', 'Erro de conexão');
       const detail = (err && (err.message || err.error_description || err.details)) ? String(err.message || err.error_description || err.details) : 'erro desconhecido';
       showToast('Erro ao conectar: ' + detail, 'error', 7000);
     } finally {
@@ -616,7 +616,7 @@
     if (!path) return;
     const { error } = await db.storage.from(STORAGE_BUCKET).remove([path]);
     if (error) {
-      // NÃ£o bloqueia a operaÃ§Ã£o principal; apenas loga.
+      // Não bloqueia a operação principal; apenas loga.
       console.warn('Falha ao remover comprovante do storage:', error);
     }
   }
@@ -638,7 +638,7 @@
   }
 
   // -----------------------------
-  // RenderizaÃ§Ã£o
+  // Renderização
   // -----------------------------
   function render() {
     renderSummary();
@@ -661,11 +661,11 @@
 
     const count = suppliers.length;
     els.totalFornecedoresMeta.textContent = count === 1 ? '1 fornecedor cadastrado' : `${count} fornecedores cadastrados`;
-    els.percentPagoMeta.textContent = total > 0 ? `${percentLabel}% do total` : 'Nenhum valor lanÃ§ado';
+    els.percentPagoMeta.textContent = total > 0 ? `${percentLabel}% do total` : 'Nenhum valor lançado';
     if (total <= 0) {
-      els.restanteMeta.textContent = 'Cadastre fornecedores para comeÃ§ar';
+      els.restanteMeta.textContent = 'Cadastre fornecedores para começar';
     } else if (remaining <= 0.001) {
-      els.restanteMeta.textContent = 'Tudo pago. ParabÃ©ns!';
+      els.restanteMeta.textContent = 'Tudo pago. Parabéns!';
     } else {
       els.restanteMeta.textContent = `${formatBRL(remaining)} em aberto`;
     }
@@ -754,7 +754,7 @@
   }
 
   // -----------------------------
-  // Alertas / SugestÃµes / GrÃ¡ficos
+  // Alertas / Sugestões / Gráficos
   // -----------------------------
   function daysUntil(isoDate) {
     const today = new Date(todayISO() + 'T00:00:00');
@@ -776,7 +776,7 @@
       (s.dueDates || []).forEach((d) => {
         if (!d.due_date) return;
         const st = dueDateStatus(d.due_date);
-        // Mostra atrasados e prÃ³ximos 14 dias
+        // Mostra atrasados e próximos 14 dias
         if (st.diff <= 14) {
           items.push({
             supplierId: s.id,
@@ -808,15 +808,15 @@
     els.alertsList.innerHTML = alerts.map((a) => {
       const badgeClass = a.status.key === 'overdue' ? 'overdue' : (a.status.key === 'today' ? 'today' : 'soon');
       const itemClass = a.status.key === 'overdue' ? 'overdue' : (a.status.key === 'soon' || a.status.key === 'today' ? 'soon' : '');
-      const amountText = (a.amount !== null && a.amount !== undefined && !Number.isNaN(Number(a.amount))) ? ` â€¢ ${formatBRL(Number(a.amount))}` : '';
+      const amountText = (a.amount !== null && a.amount !== undefined && !Number.isNaN(Number(a.amount))) ? ` • ${formatBRL(Number(a.amount))}` : '';
       const whenText = a.status.key === 'overdue'
         ? `Venceu em ${formatDateBR(a.dueDate)} (${Math.abs(a.status.diff)} dia${Math.abs(a.status.diff) === 1 ? '' : 's'} de atraso)`
         : (a.status.key === 'today' ? `Vence hoje (${formatDateBR(a.dueDate)})` : `Vence em ${formatDateBR(a.dueDate)}`);
       return `
         <div class="alert-item ${itemClass}">
           <div class="alert-main">
-            <span class="alert-title">${escapeHTML(a.supplierName)} â€” ${escapeHTML(a.label)}</span>
-            <div class="alert-meta">${escapeHTML(whenText)}${escapeHTML(amountText)}${a.supplierCategory ? ` â€¢ ${escapeHTML(a.supplierCategory)}` : ''}</div>
+            <span class="alert-title">${escapeHTML(a.supplierName)} — ${escapeHTML(a.label)}</span>
+            <div class="alert-meta">${escapeHTML(whenText)}${escapeHTML(amountText)}${a.supplierCategory ? ` • ${escapeHTML(a.supplierCategory)}` : ''}</div>
           </div>
           <div class="alert-actions">
             <span class="alert-badge ${badgeClass}">${escapeHTML(a.status.label)}</span>
@@ -856,19 +856,19 @@
     const hasCategory = (keywords) => keywords.some(k => existing.includes(normalizeText(k)));
 
     const catalog = [
-      { key: 'local', category: 'Local', keywords: ['local', 'salÃ£o', 'salao', 'espaco', 'espaÃ§o', 'sitio', 'sÃ­tio', 'chacara', 'chÃ¡cara'], text: 'Que tal cadastrar o local da cerimÃ´nia/recepÃ§Ã£o? Ele costuma ser um dos maiores custos do casamento.' },
-      { key: 'buffet', category: 'Buffet', keywords: ['buffet', 'comida', 'jantar', 'almoÃ§o', 'almoco', 'cardapio', 'cardÃ¡pio'], text: 'Notei que nÃ£o hÃ¡ buffet cadastrado. Vale incluir para controlar esse custo.' },
-      { key: 'foto', category: 'FotÃ³grafo', keywords: ['foto', 'fotografo', 'fotÃ³grafo', 'fotografia'], text: 'Que tal contratar um fotÃ³grafo? NÃ£o encontrei esse fornecedor na sua lista.' },
-      { key: 'video', category: 'Filmagem', keywords: ['film', 'video', 'vÃ­deo', 'videomaker'], text: 'Considere incluir filmagem/vÃ­deo para registrar o casamento.' },
+      { key: 'local', category: 'Local', keywords: ['local', 'salão', 'salao', 'espaco', 'espaço', 'sitio', 'sítio', 'chacara', 'chácara'], text: 'Que tal cadastrar o local da cerimônia/recepção? Ele costuma ser um dos maiores custos do casamento.' },
+      { key: 'buffet', category: 'Buffet', keywords: ['buffet', 'comida', 'jantar', 'almoço', 'almoco', 'cardapio', 'cardápio'], text: 'Notei que não há buffet cadastrado. Vale incluir para controlar esse custo.' },
+      { key: 'foto', category: 'Fotógrafo', keywords: ['foto', 'fotografo', 'fotógrafo', 'fotografia'], text: 'Que tal contratar um fotógrafo? Não encontrei esse fornecedor na sua lista.' },
+      { key: 'video', category: 'Filmagem', keywords: ['film', 'video', 'vídeo', 'videomaker'], text: 'Considere incluir filmagem/vídeo para registrar o casamento.' },
       { key: 'cerimonial', category: 'Cerimonialista', keywords: ['cerimonial', 'assessoria'], text: 'Um cerimonialista/assessor pode ajudar muito no dia. Quer adicionar?' },
-      { key: 'musica', category: 'MÃºsica / DJ', keywords: ['musica', 'mÃºsica', 'dj', 'banda', 'som'], text: 'NÃ£o encontrei mÃºsica/DJ na lista. Que tal incluir esse item?' },
-      { key: 'decoracao', category: 'DecoraÃ§Ã£o', keywords: ['decor', 'decoraÃ§Ã£o', 'decoracao', 'arranjo'], text: 'A decoraÃ§Ã£o faz diferenÃ§a no orÃ§amento. Considere cadastrar um fornecedor.' },
-      { key: 'bolo', category: 'Bolo e doces', keywords: ['bolo', 'doce', 'doces', 'confeitaria'], text: 'Bolo e doces ainda nÃ£o aparecem na lista. Deseja adicionar?' },
+      { key: 'musica', category: 'Música / DJ', keywords: ['musica', 'música', 'dj', 'banda', 'som'], text: 'Não encontrei música/DJ na lista. Que tal incluir esse item?' },
+      { key: 'decoracao', category: 'Decoração', keywords: ['decor', 'decoração', 'decoracao', 'arranjo'], text: 'A decoração faz diferença no orçamento. Considere cadastrar um fornecedor.' },
+      { key: 'bolo', category: 'Bolo e doces', keywords: ['bolo', 'doce', 'doces', 'confeitaria'], text: 'Bolo e doces ainda não aparecem na lista. Deseja adicionar?' },
       { key: 'convites', category: 'Convites', keywords: ['convite', 'papelaria'], text: 'Convites/papelaria podem entrar no planejamento. Quer cadastrar?' },
-      { key: 'traje', category: 'Vestido / Traje', keywords: ['vestido', 'traje', 'terno', 'noiva', 'noivo', 'roupa'], text: 'NÃ£o vi vestido/traje na lista. Ã‰ um item importante para o orÃ§amento.' },
+      { key: 'traje', category: 'Vestido / Traje', keywords: ['vestido', 'traje', 'terno', 'noiva', 'noivo', 'roupa'], text: 'Não vi vestido/traje na lista. É um item importante para o orçamento.' },
       { key: 'beleza', category: 'Maquiagem e cabelo', keywords: ['maquiagem', 'cabelo', 'make', 'beleza', 'penteado'], text: 'Que tal incluir maquiagem e cabelo no planejamento?' },
-      { key: 'mobilia', category: 'MobÃ­lia', keywords: ['mobilia', 'mobÃ­lia', 'mesa', 'cadeira', 'locacao', 'locaÃ§Ã£o de mÃ³veis', 'moveis'], text: 'Que tal contratar uma mobÃ­lia? Identifiquei que nÃ£o tem na sua lista de fornecedores.' },
-      { key: 'lembranca', category: 'Lembrancinhas', keywords: ['lembranc', 'lembranÃ§a'], text: 'Lembrancinhas tambÃ©m podem entrar no controle de gastos. Deseja incluir?' },
+      { key: 'mobilia', category: 'Mobília', keywords: ['mobilia', 'mobília', 'mesa', 'cadeira', 'locacao', 'locação de móveis', 'moveis'], text: 'Que tal contratar uma mobília? Identifiquei que não tem na sua lista de fornecedores.' },
+      { key: 'lembranca', category: 'Lembrancinhas', keywords: ['lembranc', 'lembrança'], text: 'Lembrancinhas também podem entrar no controle de gastos. Deseja incluir?' },
     ];
 
     return catalog
@@ -906,7 +906,7 @@
   function renderCharts() {
     if (typeof Chart === 'undefined') return;
 
-    // Tema escuro para grÃ¡ficos
+    // Tema escuro para gráficos
     Chart.defaults.color = '#D5DCE5';
     Chart.defaults.borderColor = '#364152';
     Chart.defaults.scale.grid = Chart.defaults.scale.grid || {};
@@ -1072,7 +1072,7 @@
 
     if (supplier) {
       els.supplierModalTitle.textContent = 'Editar fornecedor';
-      els.supplierSaveBtn.textContent = 'Salvar alteraÃ§Ãµes';
+      els.supplierSaveBtn.textContent = 'Salvar alterações';
       els.supplierId.value = supplier.id;
       els.supplierName.value = supplier.name;
       els.supplierCategory.value = supplier.category;
@@ -1105,7 +1105,7 @@
 
     if (!name) { els.supplierFormError.textContent = 'Informe o nome do fornecedor.'; els.supplierName.focus(); return; }
     if (!category) { els.supplierFormError.textContent = 'Informe a categoria do fornecedor.'; els.supplierCategory.focus(); return; }
-    if (!Number.isFinite(total) || total < 0) { els.supplierFormError.textContent = 'Informe um valor total vÃ¡lido.'; els.supplierTotal.focus(); return; }
+    if (!Number.isFinite(total) || total < 0) { els.supplierFormError.textContent = 'Informe um valor total válido.'; els.supplierTotal.focus(); return; }
 
     const payload = { name, category, total: roundMoney(total), notes };
 
@@ -1127,11 +1127,11 @@
       }
     } catch (err) {
       console.error(err);
-      els.supplierFormError.textContent = 'Erro ao salvar fornecedor. Verifique a conexÃ£o/configuraÃ§Ã£o.';
+      els.supplierFormError.textContent = 'Erro ao salvar fornecedor. Verifique a conexão/configuração.';
       showToast('Erro ao salvar fornecedor.', 'error');
     } finally {
       els.supplierSaveBtn.disabled = false;
-      els.supplierSaveBtn.textContent = id ? 'Salvar alteraÃ§Ãµes' : 'Salvar fornecedor';
+      els.supplierSaveBtn.textContent = id ? 'Salvar alterações' : 'Salvar fornecedor';
     }
   }
 
@@ -1141,7 +1141,7 @@
 
     openConfirm({
       title: 'Excluir fornecedor',
-      message: `Tem certeza que deseja excluir <strong>${escapeHTML(supplier.name)}</strong>? Todos os pagamentos e comprovantes deste fornecedor tambÃ©m serÃ£o removidos.`,
+      message: `Tem certeza que deseja excluir <strong>${escapeHTML(supplier.name)}</strong>? Todos os pagamentos e comprovantes deste fornecedor também serão removidos.`,
       confirmLabel: 'Excluir fornecedor',
       onConfirm: async () => {
         els.confirmModalOk.disabled = true;
@@ -1155,7 +1155,7 @@
           await deleteSupplierRow(supplierId);
           closeModal(els.confirmModal);
           if (els.paymentSupplierId.value === supplierId) closeModal(els.paymentsModal);
-          showToast('Fornecedor excluÃ­do.', 'success');
+          showToast('Fornecedor excluído.', 'success');
           await loadAll();
         } catch (err) {
           console.error(err);
@@ -1307,7 +1307,7 @@
 
     const supplierId = els.paymentSupplierId.value;
     const supplier = suppliers.find((s) => s.id === supplierId);
-    if (!supplier) { els.dueDateFormError.textContent = 'Fornecedor nÃ£o encontrado.'; return; }
+    if (!supplier) { els.dueDateFormError.textContent = 'Fornecedor não encontrado.'; return; }
 
     const dueDate = els.dueDateDate.value;
     const label = els.dueDateLabel.value.trim();
@@ -1316,7 +1316,7 @@
 
     if (!dueDate) { els.dueDateFormError.textContent = 'Informe a data do vencimento.'; return; }
     if (amountRaw && (!Number.isFinite(amount) || amount < 0)) {
-      els.dueDateFormError.textContent = 'Valor invÃ¡lido.';
+      els.dueDateFormError.textContent = 'Valor inválido.';
       return;
     }
 
@@ -1335,7 +1335,7 @@
     } catch (err) {
       console.error(err);
       const msg = (err && err.message) ? err.message : 'Erro ao salvar data.';
-      els.dueDateFormError.textContent = 'Erro ao salvar. ' + (msg.includes('supplier_due_dates') ? 'Execute a migraÃ§Ã£o v2 no Supabase (arquivo supabase-migration-v2.sql).' : '');
+      els.dueDateFormError.textContent = 'Erro ao salvar. ' + (msg.includes('supplier_due_dates') ? 'Execute a migração v2 no Supabase (arquivo supabase-migration-v2.sql).' : '');
       showToast('Erro ao salvar data de pagamento.', 'error');
     } finally {
       els.dueDateSubmitBtn.disabled = false;
@@ -1381,7 +1381,7 @@
     const supplierId = els.paymentSupplierId.value;
     const supplier = suppliers.find((s) => s.id === supplierId);
     if (!supplier) {
-      els.paymentFormError.textContent = 'Fornecedor nÃ£o encontrado.';
+      els.paymentFormError.textContent = 'Fornecedor não encontrado.';
       return;
     }
 
@@ -1392,14 +1392,14 @@
 
     if (!date) { els.paymentFormError.textContent = 'Informe a data do pagamento.'; return; }
     if (!Number.isFinite(amount) || amount <= 0) {
-      els.paymentFormError.textContent = 'Informe um valor de pagamento vÃ¡lido (maior que zero).';
+      els.paymentFormError.textContent = 'Informe um valor de pagamento válido (maior que zero).';
       els.paymentAmount.focus();
       return;
     }
 
     const maxBytes = 8 * 1024 * 1024; // 8MB
     if (file && file.size > maxBytes) {
-      els.paymentFormError.textContent = 'O comprovante Ã© muito grande (mÃ¡ximo 8 MB).';
+      els.paymentFormError.textContent = 'O comprovante é muito grande (máximo 8 MB).';
       return;
     }
 
@@ -1434,11 +1434,11 @@
       openPaymentsModal(supplierId);
     } catch (err) {
       console.error(err);
-      // Se o upload foi feito mas o insert falhou, tenta limpar o arquivo Ã³rfÃ£o
+      // Se o upload foi feito mas o insert falhou, tenta limpar o arquivo órfão
       if (uploadedPath) {
         try { await removeReceipt(uploadedPath); } catch (_) {}
       }
-      els.paymentFormError.textContent = 'Erro ao salvar pagamento. Verifique a conexÃ£o/configuraÃ§Ã£o.';
+      els.paymentFormError.textContent = 'Erro ao salvar pagamento. Verifique a conexão/configuração.';
       showToast('Erro ao salvar pagamento.', 'error');
     } finally {
       els.paymentSubmitBtn.disabled = false;
@@ -1454,7 +1454,7 @@
 
     openConfirm({
       title: 'Excluir pagamento',
-      message: `Excluir o pagamento de <strong>${formatBRL(payment.amount)}</strong>${payment.date ? ` (${formatDateBR(payment.date)})` : ''}? Esta aÃ§Ã£o nÃ£o pode ser desfeita.`,
+      message: `Excluir o pagamento de <strong>${formatBRL(payment.amount)}</strong>${payment.date ? ` (${formatDateBR(payment.date)})` : ''}? Esta ação não pode ser desfeita.`,
       confirmLabel: 'Excluir pagamento',
       onConfirm: async () => {
         els.confirmModalOk.disabled = true;
@@ -1465,7 +1465,7 @@
             await removeReceipt(payment.receipt_path);
           }
           closeModal(els.confirmModal);
-          showToast('Pagamento excluÃ­do.', 'success');
+          showToast('Pagamento excluído.', 'success');
           await loadAll();
           openPaymentsModal(supplierId);
         } catch (err) {
@@ -1492,7 +1492,7 @@
     els.receiptModalTitle.textContent = 'Comprovante de pagamento';
     const parts = [supplier.name, formatBRL(payment.amount)];
     if (payment.date) parts.push(formatDateBR(payment.date));
-    els.receiptModalSubtitle.textContent = parts.join(' â€¢ ');
+    els.receiptModalSubtitle.textContent = parts.join(' • ');
     els.receiptViewer.innerHTML = '<div class="receipt-fallback"><div class="spinner"></div><p style="margin-top:12px;">Carregando comprovante...</p></div>';
     els.receiptDownloadBtn.href = '#';
     openModal(els.receiptModal);
@@ -1518,14 +1518,14 @@
         iframe.title = 'Comprovante em PDF';
         els.receiptViewer.appendChild(iframe);
       } else {
-        // Tenta como imagem por padrÃ£o; se nÃ£o, mostra link
+        // Tenta como imagem por padrão; se não, mostra link
         const img = document.createElement('img');
         img.src = url;
         img.alt = 'Comprovante';
         img.onerror = () => {
           els.receiptViewer.innerHTML = `
             <div class="receipt-fallback">
-              <p>NÃ£o foi possÃ­vel exibir este arquivo aqui.</p>
+              <p>Não foi possível exibir este arquivo aqui.</p>
               <a class="btn btn-primary" href="${escapeHTML(url)}" target="_blank" rel="noopener">Abrir comprovante</a>
             </div>
           `;
@@ -1536,7 +1536,7 @@
       console.error(err);
       els.receiptViewer.innerHTML = `
         <div class="receipt-fallback">
-          <p>NÃ£o foi possÃ­vel carregar o comprovante. Verifique as permissÃµes do Storage/bucket.</p>
+          <p>Não foi possível carregar o comprovante. Verifique as permissões do Storage/bucket.</p>
         </div>
       `;
       showToast('Erro ao carregar comprovante.', 'error');
@@ -1551,7 +1551,7 @@
   }
 
   // -----------------------------
-  // ConfirmaÃ§Ã£o
+  // Confirmação
   // -----------------------------
   function openConfirm({ title, message, confirmLabel, onConfirm }) {
     els.confirmModalTitle.textContent = title;
@@ -1589,7 +1589,7 @@
     els.searchInput.addEventListener('input', renderSuppliers);
     els.filterStatus.addEventListener('change', renderSuppliers);
 
-    // Alertas / sugestÃµes
+    // Alertas / sugestões
     els.alertsList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action="open-supplier-payments"]');
       if (!btn) return;
@@ -1656,7 +1656,7 @@
     els.confirmModalOk.addEventListener('click', async () => {
       if (typeof pendingConfirmAction === 'function') {
         const action = pendingConfirmAction;
-        // NÃ£o limpa antes para evitar duplo clique; o handler controla.
+        // Não limpa antes para evitar duplo clique; o handler controla.
         await action();
       }
     });
@@ -1701,7 +1701,7 @@
 
     if (!ensureConfigured()) {
       showAppForUser(null);
-      showToast('Configure o Supabase no arquivo config.js para comeÃ§ar.', 'error', 4500);
+      showToast('Configure o Supabase no arquivo config.js para começar.', 'error', 4500);
       return;
     }
 
