@@ -1,0 +1,9 @@
+.git
+.gitignore
+README.md
+*.sql
+*.py
+*.csv
+node_modules
+.DS_Store
+Thumbs.db

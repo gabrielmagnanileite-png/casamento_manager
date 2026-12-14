@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12161B">
+  <title>Controle de Gastos do Casamento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21s-7.5-4.35-10.2-8.7C.33 9.96 1.02 7.2 2.88 5.34A5.4 5.4 0 0 1 12 6.24a5.4 5.4 0 0 1 9.12-.9c1.86 1.86 2.55 4.62 1.08 6.96C19.5 16.65 12 21 12 21Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M9 11.5 11 13.5 15.5 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow">Planejamento financeiro</p>
+            <h1>Controle de Gastos do Casamento</h1>
+            <p class="subtitle">Organize fornecedores, pagamentos e comprovantes em um só lugar.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="sync-status" id="syncStatus" title="Status da conexão">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncText">Conectando...</span>
+          </div>
+          <div class="user-menu hidden" id="userMenu">
+            <span class="user-email" id="userEmail"></span>
+            <button class="btn btn-secondary btn-sm" id="btnLogout">Sair</button>
+          </div>
+          <button class="btn btn-secondary" id="btnRefresh" title="Recarregar dados">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12a8 8 0 1 1-2.34-5.66L20 9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Atualizar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Login -->
+      <section class="auth-card card" id="authSection">
+        <div class="auth-layout">
+          <div class="auth-copy">
+            <p class="modal-eyebrow">Acesso</p>
+            <h2>Entre para organizar seu casamento</h2>
+            <p class="section-subtitle">Crie uma conta ou faça login para salvar seus fornecedores, pagamentos e comprovantes com segurança.</p>
+          </div>
+          <div class="auth-form-wrap">
+            <div class="auth-tabs">
+              <button class="auth-tab active" id="authTabLogin" type="button">Entrar</button>
+              <button class="auth-tab" id="authTabSignup" type="button">Criar conta</button>
+            </div>
+            <form id="authForm" class="auth-form">
+              <label class="field">
+                <span>E-mail</span>
+                <input type="email" id="authEmail" class="input" placeholder="seuemail@exemplo.com" required autocomplete="email">
+              </label>
+              <label class="field">
+                <span>Senha</span>
+                <input type="password" id="authPassword" class="input" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="current-password">
+              </label>
+              <p class="form-error" id="authError" aria-live="polite"></p>
+              <button type="submit" class="btn btn-primary auth-submit" id="authSubmitBtn">Entrar</button>
+            </form>
+            <p class="auth-hint" id="authHint">Use o e-mail e senha que você cadastrou.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aviso de configuração -->
+      <section class="config-warning hidden" id="configWarning">
+        <div class="config-warning-inner">
+          <div class="config-warning-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v5M12 16h.01" stroke-linecap="round"/><path d="M10.3 4.5l-7.4 12.8A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-2.7l-7.4-12.8a2 2 0 0 0-3.4 0Z"/></svg>
+          </div>
+          <div>
+            <h2>Configuração necessária (Supabase)</h2>
+            <p>Para usar a versão compartilhada com banco de dados, configure o Supabase:</p>
+            <ol>
+              <li>Crie um projeto em <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>.</li>
+              <li>No <strong>SQL Editor</strong>, execute o arquivo <code>supabase-schema.sql</code> (que está nesta pasta).</li>
+              <li>Em <strong>Storage</strong>, crie um bucket chamado <code>receipts</code> (privado).</li>
+              <li>Em <strong>Project Settings &gt; API</strong>, copie a <strong>Project URL</strong> e a chave <strong>anon public</strong>.</li>
+              <li>Abra o arquivo <code>config.js</code> desta pasta, cole os valores e recarregue a página.</li>
+            </ol>
+            <p class="config-note">Depois disso, você pode publicar o app e cada pessoa terá seu próprio login.</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="appContent" class="hidden">
+
+      <!-- Alertas de vencimento -->
+      <section class="card alerts-card hidden" id="alertsSection" aria-label="Alertas de pagamentos">
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-title">Alertas de pagamento</h2>
+            <p class="section-subtitle">Vencimentos próximos e pagamentos em atraso.</p>
+          </div>
+          <span class="count-badge" id="alertsCount">0</span>
+        </div>
+        <div class="alerts-list" id="alertsList"></div>
+      </section>
+
+      <!-- Sugestões -->
+      <section class="card suggestions-card hidden" id="suggestionsSection" aria-label="Sugestões">
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-title">Sugestões para o seu planejamento</h2>
+            <p class="section-subtitle">Ideias com base no que já foi cadastrado. Você pode aceitar ou ignorar.</p>
+          </div>
+        </div>
+        <div class="suggestions-list" id="suggestionsList"></div>
+      </section>
+
+      <!-- Resumo -->
+      <section class="summary" aria-label="Resumo financeiro">
+        <article class="card summary-card">
+          <div class="summary-icon total">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="M3 9h18M7 15h4" stroke-linecap="round"/></svg>
+          </div>
+          <div class="summary-body">
+            <p class="summary-label">Valor total do casamento</p>
+            <p class="summary-value" id="totalCasamento">R$ 0,00</p>
+            <p class="summary-meta" id="totalFornecedoresMeta">0 fornecedores cadastrados</p>
+          </div>
+        </article>
+
+        <article class="card summary-card">
+          <div class="summary-icon paid">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12.5 11 14.5 15.5 10" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+          </div>
+          <div class="summary-body">
+            <p class="summary-label">Total já pago</p>
+            <p class="summary-value paid-text" id="totalPago">R$ 0,00</p>
+            <p class="summary-meta" id="percentPagoMeta">0% do total</p>
+          </div>
+        </article>
+
+        <article class="card summary-card">
+          <div class="summary-icon remaining">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 7v5l3 2" stroke-linecap="round"/><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+          </div>
+          <div class="summary-body">
+            <p class="summary-label">Falta pagar</p>
+            <p class="summary-value remaining-text" id="totalRestante">R$ 0,00</p>
+            <p class="summary-meta" id="restanteMeta">Tudo em aberto</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Progresso geral -->
+      <section class="card progress-card" aria-label="Progresso geral">
+        <div class="progress-header">
+          <div>
+            <h2 class="section-title">Progresso geral</h2>
+            <p class="section-subtitle">Acompanhe quanto do casamento já foi quitado.</p>
+          </div>
+          <span class="progress-percent" id="progressPercentLabel">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Percentual pago">
+          <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-legend">
+          <span><span class="dot dot-paid"></span>Pago: <strong id="legendPago">R$ 0,00</strong></span>
+          <span><span class="dot dot-remaining"></span>Restante: <strong id="legendRestante">R$ 0,00</strong></span>
+        </div>
+      </section>
+
+      <!-- Gráficos -->
+      <section class="charts-section" aria-label="Gráficos">
+        <div class="section-head-row charts-head">
+          <div>
+            <h2 class="section-title">Gráficos</h2>
+            <p class="section-subtitle">Visualize o que está pago, pendente e finalizado por visão geral, categoria e fornecedor.</p>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <h3>Visão geral</h3>
+              <p>Distribuição do valor total do casamento</p>
+            </div>
+            <div class="chart-wrap chart-wrap-donut">
+              <canvas id="chartGeneral"></canvas>
+            </div>
+            <div class="chart-empty hidden" id="chartGeneralEmpty">Cadastre fornecedores para ver o gráfico.</div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <h3>Por categoria</h3>
+              <p>Pago x restante por categoria</p>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCategory"></canvas>
+            </div>
+            <div class="chart-empty hidden" id="chartCategoryEmpty">Sem dados por categoria ainda.</div>
+          </article>
+
+          <article class="card chart-card chart-card-wide">
+            <div class="chart-card-header">
+              <h3>Por fornecedor</h3>
+              <p>Pago x restante por fornecedor</p>
+            </div>
+            <div class="chart-wrap chart-wrap-tall">
+              <canvas id="chartSupplier"></canvas>
+            </div>
+            <div class="chart-empty hidden" id="chartSupplierEmpty">Sem fornecedores cadastrados.</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Fornecedores -->
+      <section class="card suppliers-card">
+        <div class="suppliers-header">
+          <div>
+            <h2 class="section-title">Fornecedores</h2>
+            <p class="section-subtitle">Cadastre os fornecedores, registre pagamentos e anexe comprovantes.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddSupplier">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+            Adicionar fornecedor
+          </button>
+        </div>
+
+        <div class="filters">
+          <div class="search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+            <input type="text" id="searchInput" class="input search-input" placeholder="Buscar fornecedor ou categoria..." autocomplete="off">
+          </div>
+          <select id="filterStatus" class="input filter-select">
+            <option value="all">Todos os status</option>
+            <option value="pendente">Pendente</option>
+            <option value="parcial">Parcialmente pago</option>
+            <option value="pago">Pago</option>
+          </select>
+        </div>
+
+        <div class="table-wrap" id="tableWrap">
+          <table class="table" id="suppliersTable">
+            <thead>
+              <tr>
+                <th>Fornecedor</th>
+                <th>Categoria</th>
+                <th class="align-right">Valor total</th>
+                <th class="align-right">Já pago</th>
+                <th class="align-right">Falta pagar</th>
+                <th>Status</th>
+                <th class="align-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="suppliersTbody">
+              <!-- Linhas geradas via JS -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 7V3m8 4V3M4 11h16M5 7h14a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1Z" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Nenhum fornecedor cadastrado</h3>
+            <p>Comece adicionando os fornecedores do seu casamento para acompanhar os gastos.</p>
+            <button class="btn btn-primary" id="btnAddSupplierEmpty">Adicionar primeiro fornecedor</button>
+          </div>
+          <div class="empty-state hidden" id="noResultsState">
+            <div class="empty-icon small">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Nenhum resultado encontrado</h3>
+            <p>Tente ajustar a busca ou o filtro de status.</p>
+          </div>
+          <div class="loading-state hidden" id="loadingState">
+            <div class="spinner"></div>
+            <p>Carregando dados...</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Seus dados são salvos com segurança no banco de dados (Supabase) e vinculados à sua conta.</p>
+      </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Fornecedor -->
+  <div class="modal-overlay" id="supplierModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="supplierModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Fornecedor</p>
+          <h2 id="supplierModalTitle">Adicionar fornecedor</h2>
+        </div>
+        <button class="icon-btn close-modal" data-close="supplierModal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="supplierForm" class="modal-body">
+        <input type="hidden" id="supplierId">
+        <div class="form-grid">
+          <label class="field">
+            <span>Nome do fornecedor <span class="req">*</span></span>
+            <input type="text" id="supplierName" class="input" placeholder="Ex.: Maria Silva" required maxlength="80">
+          </label>
+          <label class="field">
+            <span>Categoria <span class="req">*</span></span>
+            <input type="text" id="supplierCategory" class="input" placeholder="Ex.: Fotógrafo, Local, Buffet..." list="categorySuggestions" required maxlength="50">
+            <datalist id="categorySuggestions">
+              <option value="Local">
+              <option value="Buffet">
+              <option value="Fotógrafo">
+              <option value="Filmagem">
+              <option value="Cerimonialista">
+              <option value="Música / DJ">
+              <option value="Decoração">
+              <option value="Bolo e doces">
+              <option value="Convites">
+              <option value="Vestido / Traje">
+              <option value="Maquiagem e cabelo">
+              <option value="Transporte">
+              <option value="Lembrancinhas">
+              <option value="Flores">
+              <option value="Outros">
+            </datalist>
+          </label>
+        </div>
+        <label class="field">
+          <span>Valor total do contrato (R$) <span class="req">*</span></span>
+          <input type="text" id="supplierTotal" class="input" placeholder="0,00" required inputmode="decimal">
+          <span class="field-hint">Valor combinado com o fornecedor.</span>
+        </label>
+        <label class="field">
+          <span>Observações</span>
+          <textarea id="supplierNotes" class="input textarea" rows="3" placeholder="Detalhes do contrato, contato, datas..."></textarea>
+        </label>
+        <p class="form-error" id="supplierFormError" aria-live="polite"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="supplierModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="supplierSaveBtn">Salvar fornecedor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Pagamentos / Detalhes -->
+  <div class="modal-overlay" id="paymentsModal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="paymentsModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Pagamentos e comprovantes</p>
+          <h2 id="paymentsModalTitle">Fornecedor</h2>
+          <p class="modal-subtitle" id="paymentsModalSubtitle"></p>
+        </div>
+        <button class="icon-btn close-modal" data-close="paymentsModal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="payment-summary">
+          <div class="payment-summary-item">
+            <span class="label">Valor total</span>
+            <span class="value" id="pmTotal">R$ 0,00</span>
+          </div>
+          <div class="payment-summary-item">
+            <span class="label">Já pago</span>
+            <span class="value paid-text" id="pmPaid">R$ 0,00</span>
+          </div>
+          <div class="payment-summary-item">
+            <span class="label">Falta pagar</span>
+            <span class="value remaining-text" id="pmRemaining">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="supplier-notes-display" id="pmNotesWrap">
+          <span class="label">Observações</span>
+          <p id="pmNotes"></p>
+        </div>
+
+        <div class="due-dates-section">
+          <div class="payments-section-header">
+            <h3>Datas de pagamento (vencimentos)</h3>
+            <span class="count-badge" id="dueDatesCount">0</span>
+          </div>
+          <p class="section-subtitle section-subtitle-tight">Cadastre as datas combinadas para receber alertas quando o pagamento estiver próximo.</p>
+          <div class="due-dates-list" id="dueDatesList"></div>
+          <div class="payments-empty hidden" id="dueDatesEmpty">
+            <p>Nenhuma data de pagamento cadastrada.</p>
+          </div>
+
+          <form id="dueDateForm" class="due-date-form">
+            <div class="due-date-form-grid">
+              <label class="field">
+                <span>Data do vencimento <span class="req">*</span></span>
+                <input type="date" id="dueDateDate" class="input" required>
+              </label>
+              <label class="field">
+                <span>Descrição</span>
+                <input type="text" id="dueDateLabel" class="input" placeholder="Ex.: Parcela 2, Pagamento final..." maxlength="80">
+              </label>
+              <label class="field">
+                <span>Valor (opcional)</span>
+                <input type="text" id="dueDateAmount" class="input" placeholder="0,00" inputmode="decimal">
+              </label>
+              <div class="field due-date-form-action">
+                <span>&nbsp;</span>
+                <button type="submit" class="btn btn-secondary" id="dueDateSubmitBtn">Adicionar data</button>
+              </div>
+            </div>
+            <p class="form-error" id="dueDateFormError" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="payments-section">
+          <div class="payments-section-header">
+            <h3>Histórico de pagamentos</h3>
+            <span class="count-badge" id="paymentsCount">0</span>
+          </div>
+          <div class="payments-list" id="paymentsList"></div>
+          <div class="payments-empty" id="paymentsEmpty">
+            <p>Nenhum pagamento registrado ainda.</p>
+          </div>
+        </div>
+
+        <div class="add-payment-box">
+          <h3>Registrar novo pagamento</h3>
+          <form id="paymentForm" class="payment-form">
+            <input type="hidden" id="paymentSupplierId">
+            <div class="form-grid">
+              <label class="field">
+                <span>Data do pagamento <span class="req">*</span></span>
+                <input type="date" id="paymentDate" class="input" required>
+              </label>
+              <label class="field">
+                <span>Valor pago (R$) <span class="req">*</span></span>
+                <input type="text" id="paymentAmount" class="input" placeholder="0,00" required inputmode="decimal">
+              </label>
+            </div>
+            <label class="field">
+              <span>Descrição / observação</span>
+              <input type="text" id="paymentNote" class="input" placeholder="Ex.: Sinal, 2ª parcela, pagamento final..." maxlength="120">
+            </label>
+            <label class="field">
+              <span>Comprovante (imagem ou PDF)</span>
+              <input type="file" id="paymentReceipt" class="input file-input" accept="image/*,application/pdf">
+              <span class="field-hint">Opcional. O comprovante será salvo no banco de dados (Storage).</span>
+            </label>
+            <div id="receiptPreview" class="receipt-preview hidden"></div>
+            <p class="form-error" id="paymentFormError" aria-live="polite"></p>
+            <div class="payment-form-actions">
+              <button type="submit" class="btn btn-primary" id="paymentSubmitBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+                Adicionar pagamento
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Visualizar comprovante -->
+  <div class="modal-overlay" id="receiptModal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Comprovante</p>
+          <h2 id="receiptModalTitle">Comprovante de pagamento</h2>
+          <p class="modal-subtitle" id="receiptModalSubtitle"></p>
+        </div>
+        <div class="modal-header-actions">
+          <a class="btn btn-secondary" id="receiptDownloadBtn" href="#" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Abrir / Baixar
+          </a>
+          <button class="icon-btn close-modal" data-close="receiptModal" aria-label="Fechar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body receipt-viewer-body">
+        <div id="receiptViewer" class="receipt-viewer">
+          <div class="receipt-fallback"><p>Carregando comprovante...</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar exclusão -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Confirmação</p>
+          <h2 id="confirmModalTitle">Excluir</h2>
+        </div>
+        <button class="icon-btn close-modal" data-close="confirmModal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" class="confirm-message"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="confirmModal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="confirmModalOk">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
