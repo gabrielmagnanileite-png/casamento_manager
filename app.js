@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Controle de Gastos do Casamento (versÃ£o com banco de dados - Supabase)
  * Dados compartilhados entre dispositivos/usuÃ¡rios que usam a mesma configuraÃ§Ã£o.
  */
